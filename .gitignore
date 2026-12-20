@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+*.log
+*.csv
+*.bak
+*.pak
+*.exe
+_work/
+_fixbackup/
+ImperivmPlus_Backup/
