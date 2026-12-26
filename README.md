@@ -1,14 +1,14 @@
-# Imperivm Plus 1.0
+# Imperivm Plus 1.1
 
 《Imperivm: Great Battles of Rome HD》非官方中文修复与增强工具，适用于 Windows 64 位。需要已安装的游戏，无需安装 Python。
 
-**[下载 ImperivmPlus.exe](https://github.com/toliyakatong/ImperivmPlus/releases/download/v1.0/ImperivmPlus.exe)** · [版本说明](https://github.com/toliyakatong/ImperivmPlus/releases/tag/v1.0) · [使用说明](./使用说明.txt)
+[使用说明](./使用说明.txt) · [源码与构建](#源码与构建)
 
 ## 快速开始
 
-1. 双击 `ImperivmPlus.exe`。启动时只检测文件，不会自动应用补丁。
+1. 双击 `ImperivmPlus.exe`。启动时只读取游戏文件与当前用户的兼容性设置，不会自动应用补丁。
 2. 核对窗口顶部的游戏目录。位置不对时，点击「选择目录」，选中同时包含 `gbr.exe` 和 `Packs` 的文件夹。工具会记住路径。
-3. 点击每项右侧的「>详细」查看检测结果、作用、限制与还原方法。退出游戏后，勾选需要的项目并点击「应用所选」。4GB 补丁单独操作，建议最后启用。
+3. 点击每项右侧的「>详细」查看检测结果、作用、限制与还原方法。退出游戏后，勾选需要的项目并点击「应用所选」。高 DPI 修复和 4GB 补丁各自单独操作。建议最后启用 4GB 补丁。
 4. 点击「重新检测」确认结果。游戏更新或 Steam 验证文件后也可以重新检查。
 
 日志诊断、性能监测、资源编辑和备份还原的「>详细」在页面标题旁。说明已内置，离线可查看，按 Esc 即可关闭。查看详情不会应用补丁。
@@ -19,6 +19,7 @@
 
 | 功能 | 作用 |
 | --- | --- |
+| 高 DPI 缩放修复 | 4K 下出现 1024×768、65536 色报错或菜单裁切时，退出游戏后点击「启用 DPI 修复」。若显示「已启用 · 应用程序」，无需重复设置。保留其他兼容性选项。 |
 | 4GB 大地址支持 | 扩大 32 位游戏在 64 位 Windows 上可使用的虚拟地址空间。仅支持已验证版本，可独立还原。 |
 | 游戏崩溃修复 | 针对 `0x004474C1` 处的空指针崩溃，写入前检查程序特征。 |
 | 当前语言包语音路径 | 补齐缺失的语音路径，尝试减少 DirectMusic 重试。部分找不到原音频的条目会用静音占位。 |
@@ -33,7 +34,7 @@
 | 功能 | 作用 |
 | --- | --- |
 | 日志诊断 | 按异常地址统计历史异常日志文件数，显示最近记录，统计当前日志中的音频错误、地图 XML 告警、句柄告警、未知指令和脚本编译错误线索。 |
-| 导出报告 | 将游戏程序校验值、4GB 状态和诊断结果保存为 TXT。日志行数不等于崩溃次数。 |
+| 导出报告 | 将游戏程序校验值、4GB 状态、高 DPI 设置和诊断结果保存为 TXT。日志行数不等于崩溃次数。 |
 | 实时监测 | 点击「开始监测」后等待游戏启动，约每 5 秒采集私有内存、工作集、虚拟地址空间占用和句柄数。可手动停止，游戏退出后自动结束。 |
 | 趋势图与 CSV | 图表显示最近 60 次私有内存采样。点击「打开记录目录」查看完整 CSV，默认保存在 `%LOCALAPPDATA%\ImperivmPlus`。 |
 
@@ -54,7 +55,22 @@
 技能名称采用本工具的中文译名，括号内为游戏英文名称。体力（Stamina）用于施放技能，与生命值不同。 点击各项可查看修改范围、验证和还原方法。
 
 <details>
-<summary><strong>01　4GB 大地址支持</strong></summary>
+<summary><strong>01　高 DPI 缩放修复</strong></summary>
+
+**什么时候用**　高分辨率显示器开启桌面缩放后，如果启动时提示无法切换到 1024×768、65536 色，或菜单降到 640×480 并被裁切，可以尝试此项。
+
+**工作原理**　旧游戏读取的桌面尺寸可能经过缩放，与显卡列出的物理分辨率不一致。此项对应 Windows「兼容性 → 更改高 DPI 设置 → 替代高 DPI 缩放行为 → 应用程序」。它不强制游戏以 4K 渲染。
+
+**设置范围**　只在当前用户的 AppCompatFlags\Layers 中为所选 gbr.exe 添加 HIGHDPIAWARE。工具不修改游戏文件、桌面分辨率或刷新率，也不切换 XP 兼容模式、禁用全屏优化或更改色深。
+
+**启用与验证**　退出游戏，点击「启用 DPI 修复」并确认，再从 Steam 启动游戏。若已手动设为「应用程序」，无需重复操作。在 4K 下检查主菜单是否完整、鼠标点击是否对齐。
+
+**如何关闭**　退出游戏后点击「关闭 DPI 修复」，会移除当前用户对该路径的 HIGHDPIAWARE，包括手动设置的同一标志。其他兼容性选项保留。若改用其他安装目录，请重新检测。
+
+</details>
+
+<details>
+<summary><strong>02　4GB 大地址支持</strong></summary>
 
 **什么时候用**　在 64 位 Windows 上运行 32 位游戏时，如果长时间游戏或大规模战斗出现内存不足，可以在同一存档上比较开启前后的表现。
 
@@ -67,7 +83,7 @@
 </details>
 
 <details>
-<summary><strong>02　游戏崩溃修复</strong></summary>
+<summary><strong>03　游戏崩溃修复</strong></summary>
 
 **针对的问题**　当历史日志的异常地址为 0x004474C1 时，这项修复值得优先检查。相同的地图报错文字可能出现在不同故障中，判断时请核对异常地址。
 
@@ -80,7 +96,7 @@
 </details>
 
 <details>
-<summary><strong>03　当前语言包语音路径</strong></summary>
+<summary><strong>04　当前语言包语音路径</strong></summary>
 
 **针对的问题**　游戏可能按 CurrentLang/voices/… 查找语音，而语言包中只有去掉前缀后的同名文件。这会引起重复查找，常见于单位应答或战斗语音。
 
@@ -93,7 +109,7 @@
 </details>
 
 <details>
-<summary><strong>04　AI 战术脚本</strong></summary>
+<summary><strong>05　AI 战术脚本</strong></summary>
 
 **不列颠战术**　在 TS_BritishTactic.vs 中注释掉重复的 nSpearmen 布尔变量声明，避免同名变量引起编译错误。
 
@@ -106,7 +122,7 @@
 </details>
 
 <details>
-<summary><strong>05　施法单位技能调整</strong></summary>
+<summary><strong>06　施法单位技能调整</strong></summary>
 
 **影响哪些单位**　本组同时调整迦太基萨满（Shaman）、日耳曼女巫（Enchantress）、埃及祭司（Priest）和不列颠德鲁伊（Druid）。前两者施放诅咒，后两者施放致残。共新增 4 个脚本、修改 9 个文件，写入 Packs/data.pak。
 
@@ -125,7 +141,7 @@
 </details>
 
 <details>
-<summary><strong>06　取消随机地图洞穴</strong></summary>
+<summary><strong>07　取消随机地图洞穴</strong></summary>
 
 **修改内容**　从 Packs/data.pak 内的 DATA/RANDOMMAP/PLACEOBJECTS.XML 移除中型（16384）和大型（32768）地图的四条洞穴放置规则，涉及 Teleport_1 和 Teleport_2。小型地图（8192）没有这四条规则。
 
@@ -136,7 +152,7 @@
 </details>
 
 <details>
-<summary><strong>07　日志诊断</strong></summary>
+<summary><strong>08　日志诊断</strong></summary>
 
 **历史异常**　扫描 Logs 下的 vx.log，按异常地址统计有记录的文件数。最近一条按文件修改时间判断。比较补丁效果时，请先确认故障记录是否发生在安装补丁之后。
 
@@ -149,7 +165,7 @@
 </details>
 
 <details>
-<summary><strong>08　性能监测</strong></summary>
+<summary><strong>09　性能监测</strong></summary>
 
 **开始与停止**　点击「开始监测」后从 Steam 启动游戏，或直接监测已运行的游戏。工具按所选目录匹配 gbr.exe，约每 5 秒采样一次。可手动停止，已监测的游戏退出后会自动停止。
 
@@ -162,7 +178,7 @@
 </details>
 
 <details>
-<summary><strong>09　资源编辑</strong></summary>
+<summary><strong>10　资源编辑</strong></summary>
 
 **检查全部资源包**　读取 Packs 和 local 目录下的 PAK 文件，检查目录表和条目是否越界。结构检查通过并不保证脚本可执行或 XML 符合游戏规则。
 
@@ -177,7 +193,7 @@
 </details>
 
 <details>
-<summary><strong>10　备份还原</strong></summary>
+<summary><strong>11　备份还原</strong></summary>
 
 **选择备份**　按时间从新到旧查看 ImperivmPlus/_fixbackup 下的记录。先核对清单和日期，可打开对应目录查看文件。每份备份只包含当次修改涉及的文件，不是完整游戏快照。
 
@@ -188,12 +204,6 @@
 **4GB 补丁单独还原**　恢复包含 gbr.exe 的备份前，先到「修复与增强」点击「还原 4GB」。独立备份位于游戏目录下的 ImperivmPlus_Backup，不在本页时间列表中。
 
 </details>
-
-## 文件校验
-
-EXE SHA-256：`3E5F1C292F0FAE9E2250F7D51929E652715B2735DDF6C040A4B7F4A40F6CE286`
-
-请使用受支持的 HD 版游戏。程序内置补丁，可离线运行。
 
 ## 源码与构建
 
@@ -209,3 +219,5 @@ python -m PyInstaller --onefile --windowed --icon logo.ico --add-data "logo.ico:
 ## 副本测试
 
 退出游戏，在仓库根目录运行 `python source/test_clean.py "游戏目录"`，或对打包程序运行 `ImperivmPlus.exe --test-copy "游戏目录"`。测试要求支持的未修改英文版，仅复制 `gbr.exe`、`Packs/data.pak`、`local/english.pak` 到临时目录。在副本中检查五组修复、14 个玩法文件、4GB 开关、解包写回、冲突保护及还原。成功时退出码为 0。副本测试用于验证文件操作，实战效果需在游戏中确认。
+
+运行 `python source/test_dpi.py` 可在模拟注册表中验证 DPI 开关、冲突处理及权限错误，不改变 Windows 设置。

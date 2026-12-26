@@ -36,7 +36,7 @@ def show_help(parent,title,status=''):
     top.minsize(min(w,470),min(h,320))
     head=frame(top,nav);head.pack(fill='x')
     label(head,title,21,white,True).pack(side='left',padx=22,pady=16)
-    label(head,'IMPERIVM   /   1.0',13,gold,True).pack(side='right',padx=24)
+    label(head,'IMPERIVM   /   1.1',13,gold,True).pack(side='right',padx=24)
     foot=frame(top,bg);foot.pack(side='bottom',fill='x',padx=20,pady=12)
     btn(foot,'关闭',top.destroy,True).pack(side='right')
     label(foot,'按 Esc 关闭    ·    可选中文字复制',13,gray).pack(side='left')
@@ -82,14 +82,14 @@ class App(tk.Tk):
         for i,s in enumerate(self.pages):
             w=tk.Button(side,text=f'  0{i+1}     {s}',anchor='w',font=font(15,True),relief='flat',bd=0,pady=14,activebackground='#274757',activeforeground=white,cursor='hand2',command=lambda i=i:self.show(i))
             w.pack(fill='x',padx=10,pady=2);self.links.append(w)
-        label(side,'本地工具    /    v1.0',13,'#b0c4d1').pack(side='bottom',pady=24)
+        label(side,'本地工具    /    v1.1',13,'#b0c4d1').pack(side='bottom',pady=24)
         main=frame(self,bg);main.pack(fill='both',expand=True,padx=26,pady=19)
         row=frame(main,bg);row.pack(fill='x')
         self.heading=label(row,'',25,ink,True);self.heading.pack(side='left')
         self.helpbar=frame(row,bg);self.helpbar.pack(side='left',padx=12)
         btn(row,'重新检测',self.refresh,True).pack(side='right')
         btn(row,'选择目录',self.choose).pack(side='right',padx=9)
-        self.path=label(main,'',13,gray);self.path.pack(fill='x',pady=(6,15))
+        self.path=label(main,'',13,gray);self.path.pack(fill='x',pady=(4,8))
         self.status=label(main,'',13,gray);self.status.pack(side='bottom',fill='x',pady=(10,0))
         self.body=frame(main,bg);self.body.pack(fill='both',expand=True)
         self.after(80,self.pump);self.protocol('WM_DELETE_WINDOW',self.close);self.refresh()
@@ -144,7 +144,7 @@ class App(tk.Tk):
         [self.home,self.logs,self.monitor,self.paks,self.restore][i]()
     def action(self,op,arg=None,msg=None):
         if self.busy:return
-        if self.mon and msg:return self.say('修改文件前请先停止监测并退出游戏。')
+        if self.mon and msg:return self.say('操作前请先停止监测并退出游戏。')
         if msg and not messagebox.askyesno('确认操作',msg+'\n\n目标目录\n'+str(self.r),default='no'):return
         def done(s):
             self.say('操作完成');detail('操作结果',s)
@@ -152,16 +152,25 @@ class App(tk.Tk):
         self.job(lambda:run(self.r,op,arg),done)
     def home(self):
         d=self.data;on=d['on']
-        top=frame(self.body,'#dcefe9');top.pack(fill='x',pady=(0,12))
+        enabled,original,status=d['dpi']
+        panel=frame(self.body,'#e5eff8');panel.pack(fill='x',pady=(0,5))
+        prompt=('取消当前用户为 gbr.exe 设置的应用程序 DPI 替代，包括手动启用的设置。' if enabled else '为当前用户设置 gbr.exe 的高 DPI 缩放由应用程序执行。')
+        button=btn(panel,'关闭 DPI 修复' if enabled else '启用 DPI 修复',lambda:self.action('dpi',(original,not enabled),prompt+'\n不更改桌面分辨率、缩放比例或其他兼容性选项。'),True)
+        button.pack(side='right',padx=(5,18))
+        if enabled is None:button.config(state='disabled')
+        help_button(panel,'高 DPI 缩放修复',status).pack(side='right')
+        label(panel,'高 DPI 缩放修复     '+('需检查' if enabled is None else status),17,ink,True).pack(anchor='w',padx=16,pady=(7,0))
+        label(panel,'适用于 4K 下启动报错、画面裁切或降至 640×480。' if enabled is not None else '请点击「>详细」查看当前设置及处理方法。',13,gray).pack(anchor='w',padx=16,pady=(0,5))
+        top=frame(self.body,'#dcefe9');top.pack(fill='x',pady=(0,5))
         b=btn(top,'还原 4GB' if on else '启用 4GB',lambda:self.action('laa',not on,'将恢复启用前的 gbr.exe。' if on else '退出游戏后，备份 gbr.exe 并开启大地址支持。稳定性需实战验证。'),True)
         b.pack(side='right',padx=(5,18))
         if d['key'] not in plus.KNOWN or (on and not (self.r/'ImperivmPlus_Backup'/(d['key']+'.bak')).exists()):b.config(state='disabled')
         info=('已启用' if on else '未启用')+'  ·  '+plus.KNOWN.get(d['key'],'未识别的版本')
         if b['state']=='disabled':info+='  ·  版本未知或缺少对应备份，已禁止写入'
         help_button(top,'4GB 大地址支持',info).pack(side='right')
-        label(top,'4GB 大地址支持     '+('已启用' if on else '未启用'),18,teal,True).pack(anchor='w',padx=16,pady=(12,2))
-        label(top,'独立备份游戏程序，可单独还原。' if b['state']!='disabled' else '版本未知或缺少对应备份，已禁止写入。',13,gray).pack(anchor='w',padx=16,pady=(0,12))
-        foot=frame(self.body,bg);foot.pack(fill='x',side='bottom',pady=(12,0))
+        label(top,'4GB 大地址支持     '+('已启用' if on else '未启用'),18,teal,True).pack(anchor='w',padx=16,pady=(7,0))
+        label(top,'独立备份游戏程序，可单独还原。' if b['state']!='disabled' else '版本未知或缺少对应备份，已禁止写入。',13,gray).pack(anchor='w',padx=16,pady=(0,5))
+        foot=frame(self.body,bg);foot.pack(fill='x',side='bottom',pady=(5,0))
         vs=[]
         def apply():
             ids=[i for i,v in enumerate(vs) if v.get()]
@@ -172,7 +181,7 @@ class App(tk.Tk):
         ok=sum(s=='ok' for s,t in d['rows'])
         label(foot,f'{ok} / 5  组通过文件检查     ·     点击「>详细」查看作用和还原方法',13,gray).pack(side='left',pady=7)
         for i,(s,t) in enumerate(d['rows']):
-            if i in (0,3):label(self.body,'稳定性修复' if i==0 else '玩法调整    /    可选',14,gray,True).pack(anchor='w',pady=(6,5))
+            if i in (0,3):label(self.body,'稳定性修复' if i==0 else '玩法调整    /    可选',14,gray,True).pack(anchor='w',pady=(2,2))
             row=frame(self.body);row.pack(fill='both',expand=True);bar(self.body)
             v=tk.BooleanVar(value=False);vs.append(v);v.trace_add('write',count)
             cb=tk.Checkbutton(row,variable=v,bg=white,activebackground=white,highlightthickness=0,state='normal' if s=='todo' else 'disabled')
@@ -201,7 +210,7 @@ class App(tk.Tk):
         for j,s in enumerate(['私有内存 / MiB','工作集 / MiB','虚拟空间 / MiB','句柄数']):
             cards.columnconfigure(j,weight=1,uniform='n')
             card=frame(cards);card.grid(row=0,column=j,sticky='ew',padx=(0,6 if j<3 else 0))
-            label(card,s,13,gray).pack(anchor='w',padx=12,pady=(12,0))
+            label(card,s,13,gray).pack(anchor='w',padx=12,pady=(5,0))
             l=label(card,'—',23,ink,True);l.pack(anchor='w',padx=12,pady=(2,12));self.nums.append(l)
         label(self.body,'私有内存趋势     /     最近 60 次采样',15,ink,True).pack(anchor='w')
         self.graph=tk.Canvas(self.body,bg=white,highlightthickness=0,height=180)
@@ -310,7 +319,7 @@ if __name__=='__main__':
                     if isinstance(w,tk.Button) and w['text']=='>详细':yield w
                     for child in w.winfo_children():yield from links(child)
                 buttons=list(links(a))
-                if len(buttons)!=(1 if i else 6):sys.exit(5)
+                if len(buttons)!=(1 if i else 7):sys.exit(5)
                 for button in buttons:
                     button.invoke()
                     a.update_idletasks()

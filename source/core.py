@@ -2,6 +2,7 @@ import os, json, io, subprocess, contextlib, re, shutil
 from pathlib import Path
 import engine as e
 import plus
+import dpi
 
 OUT=Path(os.getenv('LOCALAPPDATA',Path.home()))/'ImperivmPlus'
 names=['游戏崩溃修复','当前语言包语音路径','AI 战术脚本','施法单位技能调整','取消随机地图洞穴']
@@ -37,7 +38,8 @@ def scan(r):
     c=ctx(r)
     rows=[(s,t) for _,s,t in e.do_check(c,fixes(r),False)]
     _,on,key=plus.inspect((r/'gbr.exe').read_bytes())
-    return dict(rows=rows,on=on,key=key,log=capture(plus.report,r),backups=listing(r),
+    display=dpi.inspect(r/'gbr.exe')
+    return dict(rows=rows,on=on,key=key,dpi=display,log=capture(plus.report,r)+'\n当前用户高 DPI 缩放：'+display[2]+'\n',backups=listing(r),
                 paks=[str(Path(p).relative_to(r)) for p in e.list_paks(str(r))])
 def guard():
     cmd="if ([Diagnostics.Process]::GetProcessesByName('gbr').Length -gt 0) {echo busy} else {echo ready}"
@@ -54,6 +56,7 @@ def run(r,op,arg=None):
         if not idx.exists() or json.loads(idx.read_text('utf8'))['pak_sha256']!=e.sha256_of(pak):
             raise ValueError('请先解包。如果原包已变化，请保留旧工作目录并重新解包。')
     guard()
+    if op=='dpi':return dpi.change(r/'gbr.exe',*arg)
     if op=='laa':return capture(plus.change,r,arg)
     _,on,key=plus.inspect((r/'gbr.exe').read_bytes())
     if op=='restore':

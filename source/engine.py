@@ -9,7 +9,7 @@ import time
 import hashlib
 import subprocess
 
-TOOL_VERSION = "1.0"
+TOOL_VERSION = "1.1"
 TOOL_DIRNAME = "ImperivmPlus"
 BACKUP_DIRNAME = "_fixbackup"
 
