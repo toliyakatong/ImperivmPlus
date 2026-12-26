@@ -2,7 +2,7 @@
 
 《Imperivm: Great Battles of Rome HD》非官方中文修复与增强工具，适用于 Windows 64 位。需要已安装的游戏，无需安装 Python。
 
-[使用说明](./使用说明.txt) · [源码与构建](#源码与构建)
+**[下载 ImperivmPlus.exe](https://github.com/toliyakatong/ImperivmPlus/releases/download/v1.1/ImperivmPlus.exe)** · [版本说明](https://github.com/toliyakatong/ImperivmPlus/releases/tag/v1.1) · [使用说明](./使用说明.txt) · [源码与构建](#源码与构建)
 
 ## 快速开始
 
@@ -204,6 +204,10 @@
 **4GB 补丁单独还原**　恢复包含 gbr.exe 的备份前，先到「修复与增强」点击「还原 4GB」。独立备份位于游戏目录下的 ImperivmPlus_Backup，不在本页时间列表中。
 
 </details>
+
+## 文件校验
+
+ImperivmPlus.exe SHA-256　`E3CD863EDCA3ABA8FC215428138384494DA3422EDAD98E303D316EC401534D24`
 
 ## 源码与构建
 
